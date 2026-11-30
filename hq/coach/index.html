@@ -58,6 +58,9 @@ textarea,input[type=number],input[type=password],select{border:1px solid #BDC5DE
 dialog{border:0;border-radius:16px;padding:22px;width:min(380px,calc(100vw - 32px))}dialog::backdrop{background:rgba(20,24,51,.6)}dialog input{width:100%;margin-bottom:12px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;z-index:9;max-width:calc(100vw - 32px)}
 details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--navy)}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:6px}.pt{min-width:0}.pt h3{font-size:18px}.pt .big{font-size:42px}.pt .big small{font-size:22px}.pt p{margin:0}
+.lk{border:0;background:none;padding:0;color:var(--navy);text-decoration:underline;cursor:pointer;font-size:inherit}
+@media(max-width:820px){.g4{grid-template-columns:1fr 1fr}.pt .big{font-size:36px}}
 @media(max-width:820px){.g2,.g3{grid-template-columns:1fr}.hd h1{font-size:25px}.card{padding:15px}}
 </style>
 </head>
@@ -89,7 +92,14 @@ var TN={};T.forEach(function(t){TN[t[0]]=t[1];});
 var V='obsidian://open?vault=2nd%20Brain&file=Real%20Estate%2FScript%20Vault';
 // weekly goals sheet: index 0 = Sunday. The sheet has one Sat/Sun column, so the weekend goal sits on Saturday (calls = 110 a week)
 var GD={calls:[0,25,25,25,25,5,5],emails:[0,10,10,10,10,5,3],showings:[0,1,1,1,1,2,3],evals:[0,1,1,1,1,1,1],past:[0,1,1,1,1,1,0],offers:[0,1,1,1,1,1,1],door:[0,1,1,1,1,0,1],lunch:[0,1,1,1,1,0,0],closed:[0,1,1,1,1,1,1]};
-var GN=[['calls','Calls'],['emails','Direct emails'],['showings','Showings'],['evals','Evaluation / appointment'],['past','Past client outreach'],['offers','Offers written'],['door','Door knockers'],['lunch','Lunch / coffee / event'],['closed','Accepted / sold / closed']];
+var GN=[['calls','Calls'],['emails','Direct emails'],['showings','Showings'],['evals','Evaluation / appointment'],['past','Past client outreach'],['offers','Offers written'],['door','Door knockers'],['lunch','Lunch / coffee / event']];
+// 2027 Business Plan (2nd Brain: Business/Business Planning/Business Plan.md), decided Nov 29 2026: $25K a month.
+// Conversations a weekday: 4 in Jan (December = warm-up at January's level), 6 in Feb, 8 from March. ~4 dials per conversation.
+// 2 appointments a week (Tue + Thu). Deals by quarter 7 / 13 / 11 / 9 = 40. Calls and appointments goals come from here, not Settings.
+var PLAN={year:'2027',month:25000,appts:2,dialsPer:4,q:[7,13,11,9]};
+var PLANDOC='obsidian://open?vault=2nd%20Brain&file=Business%2FBusiness%20Planning%2FBusiness%20Plan';
+function planConv(day){var w=dow(day);if(!w||w===6)return 0;var m=day.slice(0,7);return m<'2027-02'?4:m<'2027-03'?6:8;}
+function planDials(day){return planConv(day)*PLAN.dialsPer;}
 var WD={seller:7,buyer:7,expired:2,fsbo:2,past:14,door:7};
 var GUIDE=[['First action',['Inquiries','Hot follow-ups','Appointment confirmation','Listing review','Market review','COI call','Past client call','5 buyers just signed','5 seller calls / emails','Send to Searching']],
 ['Power hour',['Follow up','10 pool calls','5 database emails','Favourite property list','Review numbers & tomorrow']],
@@ -104,7 +114,7 @@ function today(){return ymd(new Date());}
 function isConv(c){return c.secs>=(+S.d.settings.conv||120);}
 function L(day){return S.d.logs[day]||{};}
 function n(v){return +v||0;}
-function goal(k,day){var s=(S.d.settings.goals||{})[k]||GD[k];return n(s[dow(day)]);}
+function goal(k,day){if(k==='calls')return planDials(day);if(k==='evals')return [0,0,1,0,1,0,0][dow(day)];var s=(S.d.settings.goals||{})[k]||GD[k];return n(s[dow(day)]);}
 function calls(from,to,type){return S.d.calls.filter(function(c){return c.day>=from&&c.day<=to&&(!type||c.type===type);});}
 function sum(from,to,type){var r={made:0,rec:0,conn:0,conv:0,secs:0,people:{}};calls(from,to,type).forEach(function(c){r[c.inc?'rec':'made']++;r.secs+=c.secs;if(c.secs>=60)r.conn++;if(isConv(c)){r.conv++;r.people[c.pid||('x'+c.id)]=1;}});r.ppl=Object.keys(r.people).length;return r;}
 function man(from,to,k){var t=0;for(var d=from;d<=to;d=add(d,1))t+=n(L(d)[k]);return t;}
@@ -160,8 +170,8 @@ function guide(){var l=L(S.day).guide||{},h=daynav();
   h+='<div class="g2">';GUIDE.forEach(function(g,gi){var dn=g[1].filter(function(x,i){return l[gi+'_'+i];}).length;
     h+='<section class="card"><h2>'+g[0]+' <span class="mut" style="font-size:20px">'+dn+' / '+g[1].length+'</span></h2>'+g[1].map(function(x,i){var k=gi+'_'+i;return '<label class="ck'+(l[k]?' on':'')+'"><input type="checkbox" data-g="'+k+'"'+(l[k]?' checked':'')+'><span class="gl">'+esc(x)+'</span></label>';}).join('')+'</section>';});
   return h+'</div>';}
-function log(){var d=S.day,l=L(d),tot=contacts(d,d),gl=n((S.d.settings||{}).contactGoal)||5,h=daynav();
-  h+='<section class="card"><h2>Contacts</h2><div class="big">'+tot+' <small>/ '+gl+' goal</small></div><div class="dots">';for(var i=1;i<=50;i++)h+='<i class="'+(i<=tot?'on':'')+(i===gl?' g':'')+'">'+i+'</i>';h+='</div>';
+function log(){var d=S.day,l=L(d),tot=contacts(d,d),gl=planConv(d),h=daynav();
+  h+='<section class="card"><h2>Contacts</h2><div class="big">'+tot+' <small>'+(gl?'/ '+gl+' goal (2027 plan)':'weekend, no goal')+'</small></div><div class="dots">';for(var i=1;i<=50;i++)h+='<i class="'+(i<=tot?'on':'')+(i===gl?' g':'')+'">'+i+'</i>';h+='</div>';
   FERRY.forEach(function(f){var a=ferryAuto(f[0],d);h+='<div class="st"><span>'+f[1]+'<small>'+a+' from calls'+(n(l['c_'+f[0]])?' + '+n(l['c_'+f[0]])+' added':'')+'</small></span>'+pm('c_'+f[0],a+n(l['c_'+f[0]]))+'</div>';});
   h+='<p class="mut sm">Conversations in Follow Up Boss count by themselves, one per person a day. Use + for contacts made in person or on another phone.</p></section>';
   h+='<div class="g2"><section class="card"><h2>Leads & appointments</h2>'+[['leads','Leads generated'],['a_seller','Seller appointments set'],['a_buyer','Buyer appointments set']].map(function(r){return '<div class="st"><span>'+r[1]+'</span>'+pm(r[0],n(l[r[0]]))+'</div>';}).join('')+'</section>';
@@ -201,28 +211,28 @@ function week(){var t=today(),m=S.wk||monday(t),e=add(m,6)<t?add(m,6):t,yr=t.sli
   h+='</tbody></table></div><p class="mut sm">Calls here go back to '+nice(first,{month:'short',day:'numeric',year:'numeric'})+', not January 1. Put the earlier part of the year in Settings.</p></section>';
   return h+typeTable('Week of '+nice(m,{month:'short',day:'numeric'}),m,e,'',add(m,-7),add(m,-1));}
 function settings(){var s=S.d.settings,g=s.goals||{},w=Object.assign({},WD,s.warn||{}),st=s.start||{},D=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-  var h='<section class="card"><h2>Daily goals</h2><div class="tw"><table><thead><tr><th>Activity</th>'+D.map(function(x){return '<th>'+x+'</th>';}).join('')+'</tr></thead><tbody>'+GN.map(function(r){return '<tr><td>'+r[1]+'</td>'+D.map(function(x,i){return '<td><input style="width:64px" type="number" min="0" data-goal="'+r[0]+'" data-i="'+i+'" value="'+n((g[r[0]]||GD[r[0]])[i])+'" aria-label="'+r[1]+' '+x+'"></td>';}).join('')+'</tr>';}).join('')+'</tbody></table></div><p class="mut sm">From your goals sheet. Its one weekend column sits on Saturday, so calls start at 110 a week.</p></section>';
+  var h='<section class="card"><h2>Daily goals</h2><p class="mut sm" style="margin:0 0 8px">Calls, conversations and appointments follow the 2027 plan: 4 conversations a weekday in January (16 dials), 6 in February (24), 8 from March (32), and 2 appointments a week. Change the plan, not these.</p><div class="tw"><table><thead><tr><th>Activity</th>'+D.map(function(x){return '<th>'+x+'</th>';}).join('')+'</tr></thead><tbody>'+GN.filter(function(r){return r[0]!=='calls'&&r[0]!=='evals';}).map(function(r){return '<tr><td>'+r[1]+'</td>'+D.map(function(x,i){return '<td><input style="width:64px" type="number" min="0" data-goal="'+r[0]+'" data-i="'+i+'" value="'+n((g[r[0]]||GD[r[0]])[i])+'" aria-label="'+r[1]+' '+x+'"></td>';}).join('')+'</tr>';}).join('')+'</tbody></table></div><p class="mut sm">The rest come from your goals sheet. Closed deals are tracked by the year (Week & year), not by the day.</p></section>';
   h+='<div class="g2"><section class="card"><h2>Warn me after (days)</h2>'+Object.keys(WD).map(function(k){return '<div class="st"><span>'+TN[k]+'</span><input type="number" min="0" data-warn="'+k+'" value="'+n(w[k])+'" aria-label="'+TN[k]+'"></div>';}).join('')+'<p class="mut sm">0 turns it off.</p></section>';
-  h+='<section class="card"><h2>Counting</h2><div class="st"><span>A conversation is (seconds or more)</span><input type="number" min="1" id="sConv" value="'+(+s.conv||120)+'"></div><div class="st"><span>Contacts goal a day</span><input type="number" min="1" id="sCon" value="'+(n(s.contactGoal)||5)+'"></div></section></div>';
-  h+='<div class="g2"><section class="card"><h2>Today list: call targets</h2><div class="st"><span>Hour of power calls</span><input type="number" min="1" id="sHop" value="'+hopGoal()+'"></div><div class="st"><span>Afternoon calls (after noon)</span><input type="number" min="1" id="sPm" value="'+pmGoal()+'"></div></section><section class="card"><h2>Today list: show</h2>'+DAILY.concat(WEEKLY,RESULTS).map(function(i){return '<label class="ck"><input type="checkbox" data-show="'+i[0]+'"'+((s.hide||{})[i[0]]?'':' checked')+'><span>'+esc(i[1])+'</span></label>';}).join('')+'</section></div>';
+  h+='<section class="card"><h2>Counting</h2><div class="st"><span>A conversation is (seconds or more)</span><input type="number" min="1" id="sConv" value="'+(+s.conv||120)+'"></div></section></div>';
+  h+='<div class="g2"><section class="card"><h2>Today list: call targets</h2><div class="st"><span>Calling block<small>Ticks at the plan\'s conversations for the day</small></span></div><div class="st"><span>Afternoon calls (after noon)</span><input type="number" min="1" id="sPm" value="'+pmGoal()+'"></div></section><section class="card"><h2>Today list: show</h2>'+DAILY.concat(WEEKLY,RESULTS).map(function(i){return '<label class="ck"><input type="checkbox" data-show="'+i[0]+'"'+((s.hide||{})[i[0]]?'':' checked')+'><span>'+esc(i[1])+'</span></label>';}).join('')+'</section></div>';
   h+='<section class="card"><h2>Earlier this year</h2><p class="mut sm">Numbers from before this page started, added to year to date.</p><div class="g2">'+[['days','Days worked'],['hours','Hours on the phone'],['contacts','Contacts']].concat(PROD.filter(function(p){return p[0]!=='inv';})).map(function(p){return '<div class="st"><span>'+p[1]+'</span><input type="number" min="0" data-start="'+p[0]+'" value="'+(st[p[0]]||'')+'" aria-label="'+p[1]+'"></div>';}).join('')+'</div></section><button class="btn p" id="saveSet">Save settings</button>';
   return h;}
 // Today: Tom Ferry daily + weekly sheets. Ticks live in logs[day].chk and weeks[monday].chk (1 = done, 0 = unticked by hand); items with a count tick themselves.
-var DAILY=[['am','Morning routine'],['ceo','CEO time'],['market','Market intelligence'],['role','Role playing'],['hop','Hour of power / follow-up'],['nums','Track numbers'],['asst','Meet with assistant'],['pend','Update on pendings'],['lchk','Listing check-up'],['posts','2 social media posts'],['appts','Go on appointments'],['pm','Afternoon follow-up']];
-var WEEKLY=[['train','Team training'],['meet','Team meeting'],['prev','Project review'],['ptime','Project time'],['sfu','Seller follow-up'],['mplan','Manage marketing plan'],['book','Book appointments'],['preview','Preview homes'],['vids','Post 1-2 videos'],['oh','Organize open houses']];
+// Fitted to the 2027 plan (Nov 30 2026): no assistant or team items yet; role-play is weekly; Tuesday Execute and the Sunday plan read added.
+var DAILY=[['am','Morning routine'],['ceo','CEO time'],['market','Market intelligence'],['hop','Calling block 10–12'],['nums','Track numbers'],['pend','Update on pendings'],['lchk','Listing check-up'],['posts','2 social media posts'],['appts','Go on appointments'],['pm','Afternoon follow-up']];
+var WEEKLY=[['exec','Tuesday: Execute'],['role1','Role-play (1 a week)'],['book','2 appointments'],['sfu','Seller follow-up'],['prev','Project review'],['ptime','Project time'],['mplan','Manage marketing plan'],['preview','Preview homes'],['vids','Post 1-2 videos'],['oh','Organize open houses'],['rplan','Sunday: read the business plan']];
 var RESULTS=[['list','List properties'],['sell','Sell houses'],['close','Close properties']];
-var LINK={pend:['Deals','/hq/agents/#buyers'],lchk:['Listings','/hq/agents/#sellers'],mplan:['Marketing','/hq/agents/#marketing'],sfu:['Who','#who'],book:['Log','#log'],nums:['Numbers','#goals'],pm:['Who','#who'],hop:['Who','#who']};
-function hopGoal(){return n(S.d.settings.hop)||10;}
+var LINK={pend:['Deals','/hq/agents/#buyers'],lchk:['Listings','/hq/agents/#sellers'],mplan:['Marketing','/hq/agents/#marketing'],sfu:['Who','#who'],book:['Log','#log'],nums:['Numbers','#goals'],pm:['Who','#who'],hop:['Who','#who'],rplan:['Plan',PLANDOC]};
 function pmGoal(){return n(S.d.settings.pm)||5;}
 function pl(v,w){return v+' '+w+(v===1?'':'s');}
 function torH(iso){return +new Date(iso).toLocaleString('en-CA',{timeZone:'America/Toronto',hour:'2-digit',hourCycle:'h23'}).replace(/\D/g,'');}
 // [done by itself, note]
 function autoOf(k){var t=today(),m=monday(t),v,w;
-  if(k==='hop'){v=done('calls',t,t);return [v>=hopGoal(),v+' of '+hopGoal()+' calls'];}
+  if(k==='hop'){w=planConv(t);v=contacts(t,t);return w?[v>=w,v+' of '+w+' conversations']:[false,'Weekend, no target'];}
   if(k==='pm'){v=calls(t,t).filter(function(c){return !c.inc&&torH(c.at)>=12;}).length;return [v>=pmGoal(),v+' of '+pmGoal()+' calls since noon'];}
   if(k==='appts'){v=done('showings',t,t);return [false,v?pl(v,'showing')+' today':'No showings on the calendar today'];}
   if(k==='sfu'){v=sum(m,t,'seller').made;return [v>0,pl(v,'seller lead call')+' this week'];}
-  if(k==='book'){v=man(m,t,'a_seller')+man(m,t,'a_buyer');return [v>0,v?pl(v,'appointment')+' logged':'Ticks when you log one'];}
+  if(k==='book'){v=done('evals',m,t);return [v>=PLAN.appts,v+' of '+PLAN.appts+' logged this week'];}
   w=S.d.weeks[m]||{};
   if(k==='list')return [n(w.ltaken)>0,n(w.ltaken)?n(w.ltaken)+' this week':''];
   if(k==='sell'){v=n(w.lsold)+n(w.mybuy);return [v>0,v?v+' this week':''];}
@@ -244,9 +254,24 @@ function listCard(title,sc,items,foot){var dn=items.filter(function(i){return is
   return '<section class="card"><h2>'+title+' <span class="mut" style="font-size:20px">'+dn.length+' of '+items.length+' done</span></h2><div class="bar"><i class="'+(pc>=100?'ok':'')+'" style="width:'+pc+'%"></i></div>'+
     (op.length?'<h3>Not done yet</h3>'+op.map(function(i){return item(sc,i);}).join(''):'<p class="grn"><b>All done.</b></p>')+
     (dn.length?'<h3 style="margin-top:18px">Done</h3>'+dn.map(function(i){return item(sc,i);}).join(''):'')+(foot||'')+'</section>';}
+// 2027 plan strip (top of Today). Income + deals come from Week & year (paid income, closed deals); a week counts in the month of its Thursday.
+function money(v){return '$'+Math.round(v).toLocaleString('en-CA');}
+function wkSum(k,pre){var t=0;Object.keys(S.d.weeks).forEach(function(m){if(add(m,3).indexOf(pre)===0)t+=n(S.d.weeks[m][k]);});return t;}
+function dealPace(day){if(day.slice(0,4)!==PLAN.year)return null;var qi=Math.floor((+day.slice(5,7)-1)/3),qs=PLAN.year+'-'+('0'+(qi*3+1)).slice(-2)+'-01',qe=qi===3?PLAN.year+'-12-31':add(PLAN.year+'-'+('0'+(qi*3+4)).slice(-2)+'-01',-1),t=0;for(var i=0;i<qi;i++)t+=PLAN.q[i];return t+PLAN.q[qi]*(diff(qs,day)+1)/(diff(qs,qe)+1);}
+function tile(label,v,g,sub,f,gl){f=f||function(x){return x;};var pc=g?Math.min(100,v/g*100):0;return '<div class="pt"><h3>'+label+'</h3><div class="big">'+f(v)+(g?' <small>/ '+(gl||f(g))+'</small>':'')+'</div><div class="bar"><i class="'+(pc>=100?'ok':'')+'" style="width:'+pc+'%"></i></div><p class="mut sm">'+sub+'</p></div>';}
+function planStrip(){var t=today(),m=monday(t),yr=t.slice(0,4),c=contacts(t,t),cg=planConv(t),dl=done('calls',m,t),dg=goalSum('calls',m,add(m,6)),ap=done('evals',m,t),inc=wkSum('paid',t.slice(0,7)),dc=wkSum('closed',yr)+(yr===PLAN.year?n((S.d.settings.start||{}).closed):0),pace=dealPace(t),tot=PLAN.q.reduce(function(a,b){return a+b;},0);
+  var h='<section class="card plan"><h2>2027 plan <span class="mut" style="font-size:20px">$25K a month</span></h2>';
+  if(t<PLAN.year+'-01-01')h+='<p class="mut sm" style="margin:0 0 10px">December is the warm-up at January\'s targets (4 conversations a weekday). February goes to 6, March to 8.</p>';
+  h+='<div class="g4">'+tile('Conversations today',c,cg,cg?(c>=cg?'<b class="grn">Done for today</b>':(cg-c)+' to go · '+planDials(t)+' dials'):'Weekend, no target')+
+    tile('Dials this week',dl,dg,dl>=dg?'<b class="grn">Week done</b>':(dg-dl)+' to go')+
+    tile('Appointments this week',ap,PLAN.appts,'Log them in Contact log')+
+    tile('Income this month',inc,PLAN.month,'Paid income, entered in <button class="lk" data-go="week">Week & year</button>',money,'$25K')+'</div>';
+  h+='<div class="kv"><span>Deals closed in '+yr+'</span><b>'+dc+(pace!==null?' <span class="'+(dc>=Math.floor(pace)?'grn':'red')+'">· pace '+Math.round(pace)+'</span> · goal '+tot:' · 2027 goal '+tot)+'</b></div>';
+  h+='<p class="mut sm" style="margin:8px 0 0">Deals by quarter: Q1 7 · Q2 13 · Q3 11 · Q4 9. <a href="'+PLANDOC+'">Open the plan</a></p></section>';
+  return h;}
 function todayTab(){var t=today(),m=monday(t),td=todos().filter(function(x){return !x.d||x.d>=t;}),op=td.filter(function(x){return !x.d;}),dn=td.filter(function(x){return x.d;});
   var res=shownItems(RESULTS),dl=shownItems(DAILY),wl=shownItems(WEEKLY);
-  var h='<div class="daynav"><b>'+nice(t)+'</b></div>';
+  var h='<div class="daynav"><b>'+nice(t)+'</b></div>'+planStrip();
   h+='<div class="g2">'+listCard('Today','d',dl,'')+'<div>';
   h+='<section class="card"><h2>My to-dos <span class="mut" style="font-size:20px">'+(op.length?op.length+' left':'')+'</span></h2>'+op.map(todoRow).join('')+dn.map(todoRow).join('')+'<form class="addf" id="todoForm"><input id="todoIn" maxlength="120" autocomplete="off" aria-label="New to-do" placeholder="Add something to do"><button class="btn p" type="submit">Add</button></form><p class="mut sm" style="margin:8px 0 0">Stays here until you tick it.</p></section>';
   h+=listCard('This week','w',wl,res.length?'<h3 style="margin-top:18px">Results this week</h3>'+res.map(function(i){return item('w',i);}).join(''):'');
@@ -275,7 +300,7 @@ document.addEventListener('click',function(e){var b=e.target.closest('button');i
   if(x.day!==undefined){S.day=x.day==='0'?today():add(S.day,+x.day);if(S.day>today())S.day=today();return render();}
   if(x.wk){S.wk=add(S.wk||monday(today()),+x.wk);return render();}
   if(b.id==='ref'){toast('Refreshing…');return load();}
-  if(b.id==='saveSet'){var s={goals:{},warn:{},start:{},conv:+$('sConv').value||120,contactGoal:+$('sCon').value||5,hop:+$('sHop').value||10,pm:+$('sPm').value||5,hide:{},todos:todos()};
+  if(b.id==='saveSet'){var s={goals:{},warn:{},start:{},conv:+$('sConv').value||120,contactGoal:n(S.d.settings.contactGoal)||5,hop:n(S.d.settings.hop)||10,pm:+$('sPm').value||5,hide:{},todos:todos()};
     document.querySelectorAll('[data-show]').forEach(function(i){if(!i.checked)s.hide[i.dataset.show]=1;});
     document.querySelectorAll('[data-goal]').forEach(function(i){(s.goals[i.dataset.goal]=s.goals[i.dataset.goal]||[])[+i.dataset.i]=+i.value||0;});
     document.querySelectorAll('[data-warn]').forEach(function(i){s.warn[i.dataset.warn]=+i.value||0;});document.querySelectorAll('[data-start]').forEach(function(i){if(i.value)s.start[i.dataset.start]=+i.value;});
