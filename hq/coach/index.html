@@ -89,7 +89,7 @@ function askPin(){return new Promise(function(res){var d=$('pinDlg');$('pinForm'
 
 var T=[['seller','Seller leads'],['buyer','Buyer leads'],['expired','Expired'],['fsbo','For sale by owner'],['past','Past client / COI'],['door','Door knocking'],['jljs','Just listed / just sold'],['openhouse','Open house'],['precon','Preconstruction'],['client','Current client'],['other','Other'],['unknown','Not in Follow Up Boss']];
 var TN={};T.forEach(function(t){TN[t[0]]=t[1];});
-var V='obsidian://open?vault=2nd%20Brain&file=Real%20Estate%2FScript%20Vault';
+var V='/hq/scripts/';
 // weekly goals sheet: index 0 = Sunday. The sheet has one Sat/Sun column, so the weekend goal sits on Saturday (calls = 110 a week)
 var GD={calls:[0,25,25,25,25,5,5],emails:[0,10,10,10,10,5,3],showings:[0,1,1,1,1,2,3],evals:[0,1,1,1,1,1,1],past:[0,1,1,1,1,1,0],offers:[0,1,1,1,1,1,1],door:[0,1,1,1,1,0,1],lunch:[0,1,1,1,1,0,0],closed:[0,1,1,1,1,1,1]};
 var GN=[['calls','Calls'],['emails','Direct emails'],['showings','Showings'],['evals','Evaluation / appointment'],['past','Past client outreach'],['offers','Offers written'],['door','Door knockers'],['lunch','Lunch / coffee / event']];
@@ -156,7 +156,7 @@ function glimpse(){
   else h+='<p class="grn" style="margin:0 0 6px"><b>Today\'s call goal is done.</b></p>';
   nx.forEach(function(x,i){var w=WHERE[x.k];h+='<div class="nx"><span class="n">'+(i+1)+'</span><div><b>'+TN[x.k]+'</b><span>'+(x.days===null?'No calls on record in the last '+S.d.keep+' days':x.days+' day'+(x.days===1?'':'s')+' since your last call')+'</span></div>'+(w?'<a class="btn" target="_blank" rel="noopener" href="'+w[1]+'">'+w[0]+'</a>':'<button class="btn" data-go="who" data-k="'+x.k+'">See who</button>')+'</div>';});
   if(!nx.length)h+='<p class="mut">Every group has been called recently.</p>';
-  h+='<p style="margin:12px 0 0"><a class="btn" href="'+V+'">Open scripts</a></p></section>';
+  h+='<p style="margin:12px 0 0"><a class="btn" target="_blank" rel="noopener" href="'+V+'">Open scripts</a></p></section>';
   h+='<div class="g3">'+period('Today',t,t,nice(t),1)+period('Yesterday',y,y,nice(y),1)+period('Last week',lm,add(lm,6),nice(lm,{month:'short',day:'numeric'})+' to '+nice(add(lm,6),{month:'short',day:'numeric'}),1)+'</div>';
   h+=typeTable('This week so far',m,t,'and last week',lm,add(lm,6));
   return h;}
