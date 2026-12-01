@@ -416,6 +416,14 @@
   "layout": "photo"
  },
  {
+  "slug": "blog-condo-status-certificates",
+  "path": "/blog/condo-status-certificates/",
+  "headline": "Condo Status Certificates: What Buyers Should Look For",
+  "kicker": "Blog",
+  "photo": "/aerial.jpg",
+  "layout": "photo"
+ },
+ {
   "slug": "blog-back-out-of-buying-a-house-ontario",
   "path": "/blog/back-out-of-buying-a-house-ontario/",
   "headline": "Can You Back Out of Buying a House in Ontario?",
@@ -516,7 +524,7 @@
   "path": "/blog/",
   "headline": "Blog: Selling & Buying in Vaughan and the GTA",
   "kicker": "Blog",
-  "photo": "/media/gentle-fox/pool.jpg",
+  "photo": "/aerial.jpg",
   "layout": "photo"
  },
  {
