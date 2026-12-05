@@ -416,6 +416,14 @@
   "layout": "photo"
  },
  {
+  "slug": "blog-deposits-in-ontario",
+  "path": "/blog/deposits-in-ontario/",
+  "headline": "Deposits in Ontario: How Much, When, and Where It Goes",
+  "kicker": "Blog",
+  "photo": "/media/gentle-fox/drone-front.jpg",
+  "layout": "photo"
+ },
+ {
   "slug": "blog-condo-status-certificates",
   "path": "/blog/condo-status-certificates/",
   "headline": "Condo Status Certificates: What Buyers Should Look For",
@@ -524,7 +532,7 @@
   "path": "/blog/",
   "headline": "Blog: Selling & Buying in Vaughan and the GTA",
   "kicker": "Blog",
-  "photo": "/aerial.jpg",
+  "photo": "/media/gentle-fox/drone-front.jpg",
   "layout": "photo"
  },
  {
