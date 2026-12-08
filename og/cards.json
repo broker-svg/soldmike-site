@@ -416,6 +416,14 @@
   "layout": "photo"
  },
  {
+  "slug": "blog-best-time-to-sell-vaughan",
+  "path": "/blog/best-time-to-sell-vaughan/",
+  "headline": "When Is the Best Time to Sell in Vaughan?",
+  "kicker": "Blog",
+  "photo": "/media/gentle-fox/twilight-street.jpg",
+  "layout": "photo"
+ },
+ {
   "slug": "blog-deposits-in-ontario",
   "path": "/blog/deposits-in-ontario/",
   "headline": "Deposits in Ontario: How Much, When, and Where It Goes",
@@ -532,7 +540,7 @@
   "path": "/blog/",
   "headline": "Blog: Selling & Buying in Vaughan and the GTA",
   "kicker": "Blog",
-  "photo": "/media/gentle-fox/drone-front.jpg",
+  "photo": "/media/gentle-fox/twilight-street.jpg",
   "layout": "photo"
  },
  {
