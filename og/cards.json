@@ -416,6 +416,14 @@
   "layout": "photo"
  },
  {
+  "slug": "blog-professional-photos-drone-video",
+  "path": "/blog/professional-photos-drone-video/",
+  "headline": "Why Professional Photos, Drone and Video Matter When You Sell",
+  "kicker": "Blog",
+  "photo": "/media/gentle-fox/kitchen.jpg",
+  "layout": "photo"
+ },
+ {
   "slug": "blog-what-if-your-home-doesnt-sell",
   "path": "/blog/what-if-your-home-doesnt-sell/",
   "headline": "What Happens If Your Home Doesn't Sell?",
@@ -548,7 +556,7 @@
   "path": "/blog/",
   "headline": "Blog: Selling & Buying in Vaughan and the GTA",
   "kicker": "Blog",
-  "photo": "/media/gentle-fox/backyard-twilight.jpg",
+  "photo": "/media/gentle-fox/kitchen.jpg",
   "layout": "photo"
  },
  {
