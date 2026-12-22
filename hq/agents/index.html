@@ -927,17 +927,17 @@ function feed(kind){
 function stageName(kind,k){var s=stagesOf(kind).filter(function(x){return x.k===k;})[0];return s?'<span class="muted" style="font-size:14px">· '+esc(s.n)+'</span>':'';}
 
 /* ---------- Seller / Buyer focus tabs (from FUB tags + stage; moving here updates FUB) ---------- */
-var FOCUS={s:[['leads','Leads'],['active','Active'],['appointment','Appointment'],['undercontract','Under Contract'],['stale','Stale']],
-  b:[['leads','Leads'],['active','Active'],['appointment','Appointment'],['searching','Searching'],['showings','Showings'],['undercontract','Under Contract'],['stale','Stale']]};
-var MOVE_TO={s:[['active','Active'],['appointment','Appointment'],['undercontract','Under Contract'],['stale','Stale'],['closed','Closed (FUB stage)']],
-  b:[['active','Active'],['appointment','Appointment'],['searching','Searching'],['showings','Showings'],['undercontract','Under Contract'],['stale','Stale'],['closed','Closed (FUB stage)']]};
+var FOCUS={s:[['leads','Leads'],['active','Active'],['appointment','Appointment'],['undercontract','Signed agreement'],['stale','Stale']],
+  b:[['leads','Leads'],['active','Active'],['appointment','Appointment'],['searching','Searching'],['showings','Showings'],['undercontract','Signed agreement'],['stale','Stale']]};
+var MOVE_TO={s:[['active','Active'],['appointment','Appointment'],['undercontract','Signed agreement'],['stale','Stale'],['closed','Closed (FUB stage)']],
+  b:[['active','Active'],['appointment','Appointment'],['searching','Searching'],['showings','Showings'],['undercontract','Signed agreement'],['stale','Stale'],['closed','Closed (FUB stage)']]};
 function hasTag(p,t){return (p.tags||[]).indexOf(t)>=0;}
 function actP(p){var a=p.act||{},inn=mx(a.rt,a.re,a.ic),out=mx(a.st,a.se,a.oc),eng=mx(a.em,a.web,a.lead),two=Math.max(inn,out),now=Date.now();
   var st=inn&&inn>=out&&now-inn<7*DAY?'reply':eng&&now-eng<3*DAY&&eng>inn?'engaged':(!two||now-two>30*DAY)?'stale':out>inn&&now-out>2*DAY?'waiting':'ok';
   return {st:st,inn:inn,out:out,eng:eng,two:two,days:two?Math.floor((now-two)/DAY):null};}
 // one tab per person: Under Contract > Appointment > Showings > Searching > Stale > Active
 function focusOf(kind,p){
-  if(p.stage==='Under Contract')return 'undercontract';
+  if(p.stage==='Under Contract'||p.stage==='Signed agreement')return 'undercontract';
   if(p.stage==='Closed'||p.stage==='Past Client')return 'closed';
   if(hasTag(p,'Appointment')||hasTag(p,'Appoinment'))return 'appointment';
   if(kind==='b'&&hasTag(p,'Showing'))return 'showings';
