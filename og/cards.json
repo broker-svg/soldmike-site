@@ -416,6 +416,14 @@
   "layout": "photo"
  },
  {
+  "slug": "blog-living-in-maple",
+  "path": "/blog/living-in-maple/",
+  "headline": "Living in Maple: A Buyer's Guide",
+  "kicker": "Blog",
+  "photo": "/media/gentle-fox/twilight-street.jpg",
+  "layout": "photo"
+ },
+ {
   "slug": "blog-living-in-vellore-village",
   "path": "/blog/living-in-vellore-village/",
   "headline": "Living in Vellore Village: A Buyer's Guide",
@@ -580,7 +588,7 @@
   "path": "/blog/",
   "headline": "Blog: Selling & Buying in Vaughan and the GTA",
   "kicker": "Blog",
-  "photo": "/media/gentle-fox/pool.jpg",
+  "photo": "/media/gentle-fox/twilight-street.jpg",
   "layout": "photo"
  },
  {
