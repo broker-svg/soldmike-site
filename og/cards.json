@@ -416,6 +416,14 @@
   "layout": "photo"
  },
  {
+  "slug": "blog-caledon-bolton-vs-vaughan",
+  "path": "/blog/caledon-bolton-vs-vaughan/",
+  "headline": "Caledon & Bolton vs Vaughan: What You Get for the Move",
+  "kicker": "Blog",
+  "photo": "/aerial.jpg",
+  "layout": "photo"
+ },
+ {
   "slug": "blog-living-in-maple",
   "path": "/blog/living-in-maple/",
   "headline": "Living in Maple: A Buyer's Guide",
@@ -588,7 +596,7 @@
   "path": "/blog/",
   "headline": "Blog: Selling & Buying in Vaughan and the GTA",
   "kicker": "Blog",
-  "photo": "/media/gentle-fox/twilight-street.jpg",
+  "photo": "/aerial.jpg",
   "layout": "photo"
  },
  {
